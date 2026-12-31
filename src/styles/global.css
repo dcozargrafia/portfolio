@@ -13,16 +13,8 @@
   box-sizing: border-box;
 }
 
-/*
- * Temporary portfolio-level layout definitions until @cozardev/tokens ships them.
- * Tracked in dcozargrafia/cozar (issue #1).
- */
+/* Page gutter: portfolio alias that steps at the system breakpoints (DESIGN.md). */
 :root {
-  --space-section: 4rem;
-  --space-section-md: 5.5rem;
-  --space-section-lg: 7rem;
-  --container-reading: 65ch;
-  --led-size: 7px;
   --gutter: var(--space-page);
 }
 
@@ -32,7 +24,7 @@
   }
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 80rem) {
   :root {
     --gutter: var(--space-page-lg);
   }
@@ -127,7 +119,7 @@ button {
   }
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 80rem) {
   .section {
     padding-block-start: var(--space-section-lg);
   }
