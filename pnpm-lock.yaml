@@ -12,8 +12,8 @@ importers:
         specifier: ^3.7.8
         version: 3.7.8
       '@cozardev/tokens':
-        specifier: ^0.1.1
-        version: 0.1.1
+        specifier: ^0.2.0
+        version: 0.2.0
       '@fontsource/ibm-plex-mono':
         specifier: ^6.0.2
         version: 6.0.2
@@ -242,8 +242,8 @@ packages:
     resolution: {integrity: sha512-5eV7ldegYWfCsRp0N0Bb0UnK2N8hTZsxb9KfidjIGPHb1Q6boPAV2IIHtytHPltB3DFlmCJ/LtYT6iesjSiaGg==}
     engines: {node: '>= 20.12.0'}
 
-  '@cozardev/tokens@0.1.1':
-    resolution: {integrity: sha512-/nKoNi4490uuHiExTIbhUQ/vZOfOjLyD26y0yDzZwzvgz6C9NmdkDx5T0kc85y5YHoNm9tUdf3bOWyS8xSXTgA==}
+  '@cozardev/tokens@0.2.0':
+    resolution: {integrity: sha512-IRkapEqAFpqoUlL4rftvR/3hsO/QP4AA093rxxxVRIEhWDFBHmvUb0gVu0B8UIOfWyoUTRDHMXD0sCK6ea/bVQ==}
 
   '@emmetio/abbreviation@2.3.3':
     resolution: {integrity: sha512-mgv58UrU3rh4YgbE/TzgLQwJ3pFsHHhCLqY20aJq+9comytTXUDNGG/SMtSeMJdkpxgXSXunBGLD8Boka3JyVA==}
@@ -1973,7 +1973,7 @@ snapshots:
       fast-wrap-ansi: 0.2.4
       sisteransi: 2.0.1
 
-  '@cozardev/tokens@0.1.1': {}
+  '@cozardev/tokens@0.2.0': {}
 
   '@emmetio/abbreviation@2.3.3':
     dependencies:

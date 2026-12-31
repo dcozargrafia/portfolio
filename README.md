@@ -42,7 +42,7 @@ El esquema de `src/content.config.ts` impide compilar si:
 
 Los estilos consumen `@cozardev/tokens` desde npm (nunca enlazado en local) junto con `@fontsource/ibm-plex-sans` y `@fontsource/ibm-plex-mono`.
 
-Los pocos valores de layout que todavía no existen en `@cozardev/tokens@0.1.1` (espaciado vertical entre secciones, ancho máximo de lectura, tamaño del LED y breakpoints de `--space-page`) están marcados de forma temporal en `src/styles/global.css` y registrados en un issue del repositorio del sistema de diseño (`dcozargrafia/cozar#1`).
+El espaciado vertical entre secciones, el ancho máximo de lectura y el tamaño del LED también vienen del paquete (desde `0.2.0`). `src/styles/global.css` solo define `--gutter`, un alias propio del margen de página, y aplica los breakpoints del sistema documentados en el `DESIGN.md` de `@cozardev/tokens`: `48rem` para los pasos `-md` y `80rem` para los `-lg`.
 
 ## Despliegue en Cloudflare
 
