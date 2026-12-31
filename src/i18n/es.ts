@@ -1,0 +1,63 @@
+export const ui = {
+  skipToContent: 'Saltar al contenido',
+  siteName: 'Dani Cozar',
+  siteTitle: 'Dani Cozar — Desarrollador de software en Valencia',
+  siteDescription:
+    'Portfolio personal de Dani Cozar, junior software developer en Valencia. Proyectos propios, decisiones técnicas y contacto.',
+  nav: {
+    ariaLabel: 'Navegación principal',
+    projects: 'Proyectos',
+    contact: 'Contacto',
+  },
+  theme: {
+    groupLabel: 'Tema de color',
+    system: 'Sistema',
+    light: 'Claro',
+    dark: 'Oscuro',
+  },
+  home: {
+    eyebrow: 'Valencia · Junior software developer',
+    headline: 'Dani Cozar',
+    intro:
+      'Construyo herramientas web con foco en que sean claras, mantenibles y fáciles de usar en el día a día. Trabajo apoyándome en agentes de IA para iterar, documentar y revisar código, pero las decisiones de producto y lo que sale a producción son mías.',
+    projectsLabel: 'Proyectos',
+    projectsEmpty: 'Sin proyectos publicados todavía.',
+    privateBadge: 'Repo privado',
+    forkBadge: 'Fork',
+    contactLabel: 'Contacto',
+    contactIntro:
+      'Puedes escribirme por correo o ver parte de mi código en GitHub.',
+    emailLabel: 'Correo',
+    githubLabel: 'GitHub',
+    viewProject: 'Ver proyecto',
+  },
+  project: {
+    backHome: 'Volver al inicio',
+    nextProject: 'Siguiente proyecto',
+    metaLabel: 'Ficha',
+    roleLabel: 'Rol',
+    statusLabel: 'Estado',
+    periodLabel: 'Periodo',
+    stackLabel: 'Tecnologías',
+    linksLabel: 'Enlaces',
+    liveLink: 'Abrir web',
+    repoLink: 'Código en GitHub',
+    packageLink: 'Paquete en npm',
+    privateRepoNote: 'Repositorio privado: el código no es público.',
+    forkCreditLabel: 'Origen',
+    forkCreditPrefix: 'Fork de',
+    forkCreditBy: 'por',
+  },
+  footer: {
+    note: 'Hecho con Astro y @cozardev/tokens.',
+    brandNote: 'La marca cozar no forma parte de la licencia del código.',
+    github: 'GitHub',
+    email: 'dani@cozar.dev',
+  },
+  notFound: {
+    eyebrow: 'Error 404',
+    title: 'Página no encontrada',
+    body: 'La dirección que buscas no existe o se ha movido.',
+    backHome: 'Volver al inicio',
+  },
+} as const;

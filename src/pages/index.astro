@@ -1,0 +1,259 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import { ui } from '../i18n/es';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<BaseLayout>
+  <section class="section hero">
+    <div class="container">
+      <SectionLabel index="01" label={ui.home.eyebrow} as="p" />
+      <h1 class="type-display hero__title">{ui.home.headline}</h1>
+      <p class="type-body-lg hero__intro">{ui.home.intro}</p>
+    </div>
+  </section>
+
+  <section id="proyectos" class="section" aria-labelledby="proyectos-heading">
+    <div class="container asymmetric">
+      <div class="asymmetric__label">
+        <SectionLabel id="proyectos-heading" index="02" label={ui.home.projectsLabel} />
+      </div>
+
+      <div class="asymmetric__content">
+        {projects.length === 0 ? (
+          <p class="type-body-lg muted">{ui.home.projectsEmpty}</p>
+        ) : (
+          <ul class="hairline-list">
+            {projects.map((project, idx) => (
+              <li>
+                <a class="project-row" href={`/proyectos/${project.id}/`}>
+                  <span class="type-label project-row__index" aria-hidden="true">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+
+                  <div class="project-row__body">
+                    <div class="project-row__top">
+                      <h3 class="type-heading project-row__title">{project.data.title}</h3>
+                      <span class="type-label project-row__status">{project.data.status}</span>
+                    </div>
+
+                    <p class="type-body-lg project-row__summary">{project.data.summary}</p>
+
+                    <div class="project-row__meta type-label">
+                      <span>{project.data.period}</span>
+                      {project.data.forkOf && (
+                        <>
+                          <span class="project-row__sep" aria-hidden="true">/</span>
+                          <span>{ui.home.forkBadge} de {project.data.forkOf.name}</span>
+                        </>
+                      )}
+                      {project.data.repoVisibility === 'private' && (
+                        <>
+                          <span class="project-row__sep" aria-hidden="true">/</span>
+                          <span>{ui.home.privateBadge}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  <span class="type-label project-row__arrow" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section id="contacto" class="section" aria-labelledby="contacto-heading">
+    <div class="container asymmetric">
+      <div class="asymmetric__label">
+        <SectionLabel id="contacto-heading" index="03" label={ui.home.contactLabel} />
+      </div>
+
+      <div class="asymmetric__content contact">
+        <p class="type-body-lg contact__intro">{ui.home.contactIntro}</p>
+
+        <ul class="hairline-list">
+          <li>
+            <a class="contact-row" href="mailto:dani@cozar.dev">
+              <span class="type-label contact-row__label">{ui.home.emailLabel}</span>
+              <span class="type-heading-sm contact-row__value">dani@cozar.dev</span>
+              <span class="type-label contact-row__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a
+              class="contact-row"
+              href="https://github.com/dcozargrafia"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="type-label contact-row__label">{ui.home.githubLabel}</span>
+              <span class="type-heading-sm contact-row__value">github.com/dcozargrafia</span>
+              <span class="type-label contact-row__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero__title {
+    margin-block-start: 1.5rem;
+    color: var(--foreground);
+  }
+
+  .hero__intro {
+    margin-block-start: 1.75rem;
+    max-width: var(--container-reading);
+    color: var(--soft);
+    line-height: 1.65;
+  }
+
+  .muted {
+    color: var(--muted-foreground);
+  }
+
+  .project-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    align-items: start;
+    padding-block: 1.75rem;
+    transition: background-color var(--duration-quick) var(--ease-out-expo);
+  }
+
+  .project-row:hover {
+    background-color: var(--muted);
+  }
+
+  .project-row:hover .project-row__arrow {
+    color: var(--foreground);
+    transform: translateX(4px);
+  }
+
+  .project-row__index {
+    color: var(--faint);
+    padding-block-start: 0.45rem;
+  }
+
+  .project-row__body {
+    display: grid;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .project-row__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .project-row__title {
+    color: var(--foreground);
+  }
+
+  .project-row__status {
+    color: var(--muted-foreground);
+  }
+
+  .project-row__summary {
+    max-width: var(--container-reading);
+    color: var(--soft);
+  }
+
+  .project-row__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--muted-foreground);
+    margin-block-start: 0.25rem;
+  }
+
+  .project-row__sep {
+    color: var(--faint);
+  }
+
+  .project-row__arrow {
+    color: var(--faint);
+    padding-block-start: 0.45rem;
+    padding-inline-end: 0.5rem;
+    transition:
+      transform var(--duration-quick) var(--ease-out-expo),
+      color var(--duration-quick) var(--ease-out-expo);
+  }
+
+  .contact {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .contact__intro {
+    max-width: var(--container-reading);
+    color: var(--soft);
+  }
+
+  .contact-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem 1.5rem;
+    align-items: baseline;
+    padding-block: 1.5rem;
+    transition: background-color var(--duration-quick) var(--ease-out-expo);
+  }
+
+  @media (min-width: 40rem) {
+    .contact-row {
+      grid-template-columns: 8rem minmax(0, 1fr) auto;
+      align-items: center;
+    }
+  }
+
+  .contact-row:hover {
+    background-color: var(--muted);
+  }
+
+  .contact-row:hover .contact-row__arrow {
+    color: var(--foreground);
+    transform: translateX(4px);
+  }
+
+  .contact-row__label {
+    color: var(--muted-foreground);
+  }
+
+  .contact-row__value {
+    color: var(--foreground);
+    overflow-wrap: anywhere;
+  }
+
+  .contact-row__arrow {
+    color: var(--faint);
+    padding-inline-end: 0.5rem;
+    transition:
+      transform var(--duration-quick) var(--ease-out-expo),
+      color var(--duration-quick) var(--ease-out-expo);
+  }
+
+  @media (max-width: 34rem) {
+    .project-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .project-row__index {
+      display: none;
+    }
+  }
+</style>

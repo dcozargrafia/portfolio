@@ -1,0 +1,38 @@
+---
+interface Props {
+  id?: string;
+  index?: string;
+  label: string;
+  as?: 'h2' | 'p' | 'span';
+}
+
+const { id, index, label, as = 'h2' } = Astro.props;
+const Tag = as;
+---
+
+<Tag id={id} class="section-label type-label">
+  <span class="section-label__led" aria-hidden="true"></span>
+  {index && <span class="section-label__index" aria-hidden="true">{index}</span>}
+  <span>{label}</span>
+</Tag>
+
+<style>
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--muted-foreground);
+  }
+
+  .section-label__led {
+    display: inline-block;
+    width: var(--led-size);
+    height: var(--led-size);
+    background-color: var(--ring);
+    flex: none;
+  }
+
+  .section-label__index {
+    color: var(--faint);
+  }
+</style>

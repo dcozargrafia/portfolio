@@ -1,0 +1,202 @@
+---
+import BrandLogo from '../components/BrandLogo.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { ui } from '../i18n/es';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  ogType?: 'website' | 'article';
+}
+
+const {
+  title = ui.siteTitle,
+  description = ui.siteDescription,
+  ogImage = '/og.png',
+  ogImageAlt = 'cozar — Dani Cozar, junior software developer en Valencia',
+  ogType = 'website',
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://cozar.dev');
+const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://cozar.dev');
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content={ui.siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    <script is:inline>
+      // Before paint, so the first frame matches the saved theme instead of flashing.
+      try {
+        const saved = localStorage.getItem('cozar-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch {
+        // Ignore storage errors (private browsing / restricted contexts).
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">{ui.skipToContent}</a>
+
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="site-header__brand" href="/" aria-label="cozar — Ir al inicio">
+          <BrandLogo variant="responsive" />
+        </a>
+
+        <div class="site-header__right">
+          <nav class="site-nav" aria-label={ui.nav.ariaLabel}>
+            <a class="type-label site-nav__link" href="/#proyectos">{ui.nav.projects}</a>
+            <a class="type-label site-nav__link" href="/#contacto">{ui.nav.contact}</a>
+          </nav>
+          <ThemeToggle />
+        </div>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <div class="site-footer__brand">
+          <BrandLogo variant="mark" />
+          <div class="site-footer__notes">
+            <p class="type-body site-footer__note">{ui.footer.note}</p>
+            <p class="type-body site-footer__note">{ui.footer.brandNote}</p>
+          </div>
+        </div>
+
+        <ul class="site-footer__links">
+          <li>
+            <a class="type-label site-nav__link" href="mailto:dani@cozar.dev">
+              {ui.footer.email}
+            </a>
+          </li>
+          <li>
+            <a
+              class="type-label site-nav__link"
+              href="https://github.com/dcozargrafia"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {ui.footer.github}
+            </a>
+          </li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+  }
+
+  /* Respect brand clear space (at least half monogram height around the mark). */
+  .site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    padding-block: 0.25rem;
+  }
+
+  .site-header__right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .site-nav__link {
+    color: var(--muted-foreground);
+    padding-block: 0.2rem;
+    transition: color var(--duration-quick) var(--ease-out-expo);
+  }
+
+  .site-nav__link:hover {
+    color: var(--foreground);
+  }
+
+  .site-footer {
+    margin-block-start: var(--space-section-md);
+    padding-block: 2.5rem 3rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem 2rem;
+  }
+
+  .site-footer__brand {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .site-footer__notes {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .site-footer__note {
+    color: var(--muted-foreground);
+  }
+
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem;
+  }
+</style>

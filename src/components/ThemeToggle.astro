@@ -1,0 +1,111 @@
+---
+import { ui } from '../i18n/es';
+
+const options = [
+  { value: 'system', label: ui.theme.system },
+  { value: 'light', label: ui.theme.light },
+  { value: 'dark', label: ui.theme.dark },
+] as const;
+---
+
+<div class="theme-toggle" role="group" aria-label={ui.theme.groupLabel}>
+  {options.map((option) => (
+    <button
+      type="button"
+      class="theme-toggle__btn type-label cut-control"
+      data-theme-choice={option.value}
+      aria-pressed="false"
+    >
+      {option.label}
+    </button>
+  ))}
+</div>
+
+<script>
+  const STORAGE_KEY = 'cozar-theme';
+  type ThemeChoice = 'system' | 'light' | 'dark';
+
+  function readSavedTheme(): ThemeChoice {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch {
+      // Ignore storage errors (private browsing / restricted contexts).
+    }
+    return 'system';
+  }
+
+  function syncButtons(choice: ThemeChoice) {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]');
+    for (const button of buttons) {
+      const isActive = button.dataset.themeChoice === choice;
+      button.setAttribute('aria-pressed', String(isActive));
+    }
+  }
+
+  function setTheme(next: ThemeChoice) {
+    const root = document.documentElement;
+    // Flip every token atomically without mid-transition mismatches.
+    root.dataset.themeSwitching = '';
+    if (next === 'light' || next === 'dark') {
+      root.dataset.theme = next;
+    } else {
+      delete root.dataset.theme;
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // Ignore storage errors (private browsing / restricted contexts).
+    }
+    syncButtons(next);
+    requestAnimationFrame(() => delete root.dataset.themeSwitching);
+  }
+
+  syncButtons(readSavedTheme());
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]');
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const next = button.dataset.themeChoice;
+      if (next === 'system' || next === 'light' || next === 'dark') {
+        setTheme(next);
+      }
+    });
+  }
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: stretch;
+    gap: 0.35rem;
+  }
+
+  .theme-toggle__btn {
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--input);
+    color: var(--muted-foreground);
+    background-color: transparent;
+    transition:
+      color var(--duration-quick) var(--ease-out-expo),
+      background-color var(--duration-quick) var(--ease-out-expo),
+      border-color var(--duration-quick) var(--ease-out-expo);
+  }
+
+  .theme-toggle__btn:hover {
+    color: var(--foreground);
+    background-color: var(--muted);
+  }
+
+  .theme-toggle__btn[aria-pressed='true'] {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+
+  .theme-toggle__btn[aria-pressed='true']:hover {
+    background-color: var(--ring);
+    border-color: var(--ring);
+    color: var(--primary-foreground);
+  }
+</style>

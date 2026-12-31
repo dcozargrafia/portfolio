@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import { ui } from '../i18n/es';
+---
+
+<BaseLayout title={`${ui.notFound.title} — ${ui.siteName}`} description={ui.notFound.body}>
+  <section class="section not-found">
+    <div class="container">
+      <SectionLabel label={ui.notFound.eyebrow} as="p" />
+      <h1 class="type-title not-found__title">{ui.notFound.title}</h1>
+      <p class="type-body-lg not-found__body">{ui.notFound.body}</p>
+      <a class="text-link type-body-lg not-found__link" href="/">
+        {ui.notFound.backHome} <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found__title {
+    margin-block-start: 1.5rem;
+    color: var(--foreground);
+  }
+
+  .not-found__body {
+    margin-block-start: 1.25rem;
+    max-width: var(--container-reading);
+    color: var(--soft);
+  }
+
+  .not-found__link {
+    margin-block-start: 2rem;
+  }
+</style>

@@ -1,0 +1,329 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionLabel from '../../components/SectionLabel.astro';
+import { ui } from '../../i18n/es';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      nextProject: projects[(index + 1) % projects.length]!,
+    },
+  }));
+}
+
+const { project, nextProject } = Astro.props;
+const { Content } = await render(project);
+const { data } = project;
+const pageTitle = `${data.title} — ${ui.siteName}`;
+const showRepoLink = data.repoVisibility === 'public' && Boolean(data.repoUrl);
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={data.summary}
+  ogType="article"
+>
+  <article class="section">
+    <div class="container">
+      <a class="type-label back-link" href="/#proyectos">
+        <span aria-hidden="true">←</span>
+        <span>{ui.project.backHome}</span>
+      </a>
+
+      <header class="project-header">
+        <p class="type-label project-header__meta">
+          <span>{data.period}</span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>{data.status}</span>
+        </p>
+        <h1 class="type-title project-header__title">{data.title}</h1>
+        <p class="type-body-lg project-header__summary">{data.summary}</p>
+      </header>
+
+      {data.image && data.imageAlt && (
+        <figure class="project-figure">
+          <Image
+            src={data.image}
+            alt={data.imageAlt}
+            widths={[640, 1024, 1360]}
+            sizes="(min-width: 85rem) 1200px, 100vw"
+            class="project-figure__img"
+          />
+          <figcaption class="type-body project-figure__caption">{data.imageAlt}</figcaption>
+        </figure>
+      )}
+
+      <div class="asymmetric project-content">
+        <aside class="asymmetric__label project-meta" aria-label={ui.project.metaLabel}>
+          <SectionLabel label={ui.project.metaLabel} />
+
+          <dl class="meta-list">
+            <div class="meta-list__item">
+              <dt class="type-label meta-list__term">{ui.project.roleLabel}</dt>
+              <dd class="type-body meta-list__value">{data.role}</dd>
+            </div>
+
+            <div class="meta-list__item">
+              <dt class="type-label meta-list__term">{ui.project.statusLabel}</dt>
+              <dd class="type-body meta-list__value">{data.status}</dd>
+            </div>
+
+            <div class="meta-list__item">
+              <dt class="type-label meta-list__term">{ui.project.periodLabel}</dt>
+              <dd class="type-body meta-list__value">{data.period}</dd>
+            </div>
+
+            {data.forkOf && (
+              <div class="meta-list__item">
+                <dt class="type-label meta-list__term">{ui.project.forkCreditLabel}</dt>
+                <dd class="type-body meta-list__value">
+                  {ui.project.forkCreditPrefix}{' '}
+                  <a
+                    class="text-link"
+                    href={data.forkOf.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {data.forkOf.name}
+                  </a>{' '}
+                  {ui.project.forkCreditBy} {data.forkOf.author}
+                </dd>
+              </div>
+            )}
+
+            <div class="meta-list__item">
+              <dt class="type-label meta-list__term">{ui.project.stackLabel}</dt>
+              <dd class="type-body meta-list__value">{data.stack.join(' · ')}</dd>
+            </div>
+
+            <div class="meta-list__item">
+              <dt class="type-label meta-list__term">{ui.project.linksLabel}</dt>
+              <dd class="meta-list__links">
+                {data.liveUrl && (
+                  <a
+                    class="text-link type-body"
+                    href={data.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {ui.project.liveLink} <span aria-hidden="true">→</span>
+                  </a>
+                )}
+                {showRepoLink && (
+                  <a
+                    class="text-link type-body"
+                    href={data.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {ui.project.repoLink} <span aria-hidden="true">→</span>
+                  </a>
+                )}
+                {data.packageUrl && (
+                  <a
+                    class="text-link type-body"
+                    href={data.packageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {ui.project.packageLink} <span aria-hidden="true">→</span>
+                  </a>
+                )}
+                {data.repoVisibility === 'private' && (
+                  <span class="type-body muted">{ui.project.privateRepoNote}</span>
+                )}
+              </dd>
+            </div>
+          </dl>
+        </aside>
+
+        <div class="asymmetric__content prose">
+          <Content />
+
+          {data.gallery && data.gallery.length > 0 && (
+            <div class="project-gallery">
+              {data.gallery.map((item) => (
+                <figure class="project-figure project-figure--inline">
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    widths={[640, 1024]}
+                    sizes="(min-width: 56rem) 860px, 100vw"
+                    class="project-figure__img"
+                  />
+                  <figcaption class="type-body project-figure__caption">{item.alt}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {nextProject.id !== project.id && (
+        <nav class="next-project" aria-label={ui.project.nextProject}>
+          <a class="next-project__link" href={`/proyectos/${nextProject.id}/`}>
+            <span class="type-label next-project__label">{ui.project.nextProject}</span>
+            <span class="type-heading next-project__title">{nextProject.data.title}</span>
+            <span class="type-label next-project__arrow" aria-hidden="true">→</span>
+          </a>
+        </nav>
+      )}
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--muted-foreground);
+    transition: color var(--duration-quick) var(--ease-out-expo);
+  }
+
+  .back-link:hover {
+    color: var(--foreground);
+  }
+
+  .project-header {
+    margin-block-start: 2rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .project-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted-foreground);
+  }
+
+  .sep {
+    color: var(--faint);
+  }
+
+  .project-header__title {
+    color: var(--foreground);
+  }
+
+  .project-header__summary {
+    max-width: var(--container-reading);
+    color: var(--soft);
+    line-height: 1.65;
+  }
+
+  .project-figure {
+    margin-block-start: 3rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .project-figure__img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+  }
+
+  .project-figure__caption {
+    color: var(--muted-foreground);
+    max-width: var(--container-reading);
+  }
+
+  .project-gallery {
+    margin-block-start: 2.5rem;
+    display: grid;
+    gap: 2rem;
+  }
+
+  .project-figure--inline {
+    margin-block-start: 0;
+  }
+
+  .project-content {
+    margin-block-start: var(--space-section);
+  }
+
+  .project-meta {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .meta-list {
+    border-top: 1px solid var(--border);
+  }
+
+  .meta-list__item {
+    display: grid;
+    gap: 0.3rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meta-list__term {
+    color: var(--muted-foreground);
+  }
+
+  .meta-list__value {
+    color: var(--foreground);
+  }
+
+  .meta-list__links {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+  }
+
+  .muted {
+    color: var(--muted-foreground);
+  }
+
+  .next-project {
+    margin-block-start: var(--space-section);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .next-project__link {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.35rem 1.5rem;
+    align-items: center;
+    padding-block: 2rem;
+    transition: background-color var(--duration-quick) var(--ease-out-expo);
+  }
+
+  .next-project__link:hover {
+    background-color: var(--muted);
+  }
+
+  .next-project__link:hover .next-project__arrow {
+    color: var(--foreground);
+    transform: translateX(4px);
+  }
+
+  .next-project__label {
+    grid-column: 1 / -1;
+    color: var(--muted-foreground);
+  }
+
+  .next-project__title {
+    color: var(--foreground);
+  }
+
+  .next-project__arrow {
+    color: var(--faint);
+    padding-inline-end: 0.5rem;
+    transition:
+      transform var(--duration-quick) var(--ease-out-expo),
+      color var(--duration-quick) var(--ease-out-expo);
+  }
+</style>
