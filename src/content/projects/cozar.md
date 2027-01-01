@@ -3,7 +3,7 @@ title: 'cozar'
 summary: 'Sistema de diseño propio: tokens CSS en dos temas, tipografía editorial y reglas de identidad visual compartidas entre mis proyectos.'
 order: 3
 period: '2026'
-status: 'En uso (v0.1.1)'
+status: 'En uso (v0.2.0)'
 role: 'Diseño de sistema y paquete npm'
 repoVisibility: 'private'
 packageUrl: 'https://www.npmjs.com/package/@cozardev/tokens'
@@ -29,7 +29,7 @@ Al mantener varios proyectos propios quería una coherencia visual compartida �
 
 ## Resultado
 
-`@cozardev/tokens@0.1.1` está publicado en npm y se consume tanto en CZFinance como en este propio portfolio. Las carencias que aparecen al construir una app real —como el espaciado vertical entre secciones, el ancho máximo de lectura, el tamaño del LED o los breakpoints de página— se registran como issues en el repositorio del sistema para refinar el paquete en lugar de inventar valores sueltos.
+`@cozardev/tokens` está publicado en npm y se consume tanto en CZFinance como en este propio portfolio. Las carencias que aparecen al construir una app real se registran como issues en el repositorio del sistema para refinar el paquete en lugar de inventar valores sueltos. Así llegaron a la versión 0.2.0 el espaciado vertical entre secciones, el ancho máximo de lectura, el tamaño del LED y los breakpoints de página, que faltaban al construir este portfolio.
 
 ## Qué aprendí
 
