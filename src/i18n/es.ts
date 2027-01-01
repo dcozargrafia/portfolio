@@ -34,9 +34,10 @@ export const ui = {
     ],
     contactLabel: 'Contacto',
     contactIntro:
-      'Puedes escribirme por correo o ver parte de mi código en GitHub.',
+      'Puedes escribirme por correo, o ver parte de mi código en GitHub y mi trayectoria en LinkedIn.',
     emailLabel: 'Correo',
     githubLabel: 'GitHub',
+    linkedinLabel: 'LinkedIn',
   },
   project: {
     backToProjects: 'Volver a proyectos',
@@ -79,6 +80,7 @@ export const ui = {
     note: 'Hecho con Astro y @cozardev/tokens.',
     brandNote: 'La marca cozar no forma parte de la licencia del código.',
     github: 'GitHub',
+    linkedin: 'LinkedIn',
     email: 'dani@cozar.dev',
   },
   notFound: {
