@@ -252,7 +252,18 @@ button {
   color: var(--faint);
 }
 
+.prose h2 {
+  scroll-margin-block-start: 2rem;
+}
+
+.prose img {
+  margin-block: 1rem;
+  border: 1px solid var(--border);
+}
+
 .prose code {
+  /* Without this, a token such as --foreground breaks after its dashes. */
+  white-space: nowrap;
   font-family: var(--font-sans);
   font-size: var(--type-body-size);
   background-color: var(--muted);
@@ -275,6 +286,7 @@ button {
 /* Underlined editorial link: draws from left to right on hover. */
 .text-link {
   position: relative;
+  width: fit-content;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -325,6 +337,74 @@ button {
     corner-shape: bevel;
     border-bottom-right-radius: var(--cut, var(--cut-md));
   }
+}
+
+/* Pressable row: the fill of the hover reaches past the text on both sides. */
+.row-link {
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  transition: background-color var(--duration-quick) var(--ease-out-expo);
+}
+
+.row-link:hover {
+  background-color: var(--muted);
+}
+
+.row-link__arrow {
+  color: var(--faint);
+  transition:
+    transform var(--duration-quick) var(--ease-out-expo),
+    color var(--duration-quick) var(--ease-out-expo);
+}
+
+.row-link:hover .row-link__arrow {
+  color: var(--foreground);
+  transform: translateX(4px);
+}
+
+.outline-button {
+  min-height: 2.5rem;
+  padding-inline: 0.9rem;
+  border: 1px solid var(--line-strong);
+  color: var(--foreground);
+  transition: background-color var(--duration-quick) var(--ease-out-expo);
+}
+
+.outline-button:hover {
+  background-color: var(--muted);
+}
+
+/*
+ * Between pages, the picture and the title of a project travel from the list to its page, so the
+ * reader sees what they opened. Opting in here, and not with a duration of 0, is what honours
+ * reduced motion: the rule in tokens.css does not reach the ::view-transition pseudo-elements.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: var(--duration-link);
+    animation-timing-function: var(--ease-out-expo);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--duration-quick);
+  }
+
+  /* The list crops the picture and the page does not: both fill the moving box without stretching. */
+  ::view-transition-old(.project-visual),
+  ::view-transition-new(.project-visual) {
+    height: 100%;
+    object-fit: cover;
+    object-position: left top;
+  }
+}
+
+.project-visual {
+  view-transition-class: project-visual;
 }
 
 .sr-only {

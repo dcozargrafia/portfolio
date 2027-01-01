@@ -18,6 +18,7 @@ stack:
   - 'MCP'
 image: '../../assets/projects/czfinance-overview.png'
 imageAlt: 'Vista general de CZFinance en modo demo y tema oscuro: saldo total, resumen del mes, cuentas bancarias y tarjeta de crédito con datos ficticios.'
+imageCaption: 'Modo demo, con datos ficticios.'
 forkOf:
   name: 'DQFinance'
   author: 'Diego Quintana'

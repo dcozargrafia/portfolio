@@ -20,14 +20,10 @@ const projects = defineCollection({
         stack: z.array(z.string().min(1)).min(1),
         image: image().optional(),
         imageAlt: z.string().min(1).optional(),
-        gallery: z
-          .array(
-            z.object({
-              src: image(),
-              alt: z.string().min(1),
-            }),
-          )
-          .optional(),
+        imageCaption: z.string().min(1).optional(),
+        /** Shows the cozar tokens, drawn live, where other projects show a screenshot. */
+        specimen: z.boolean().default(false),
+        demo: z.enum(['box-classifier']).optional(),
         forkOf: z
           .object({
             name: z.string().min(1),
