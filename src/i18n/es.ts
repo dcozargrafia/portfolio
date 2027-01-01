@@ -25,6 +25,13 @@ export const ui = {
     projectsEmpty: 'Sin proyectos publicados todavía.',
     privateBadge: 'Repo privado',
     forkBadge: 'Fork',
+    aboutLabel: 'Sobre mí',
+    aboutLead: 'Fui cocinero antes que desarrollador.',
+    aboutParagraphs: [
+      'Empecé Ingeniería Informática y la dejé poco antes de terminar para dedicarme a la cocina. Me especialicé en arroces valencianos y en 2009 me fui a Países Bajos, donde viví once años. Allí fui cocinero de la Embajada de España y dirigí durante siete temporadas la cocina de Buiten, un beach club para unas 250 personas.',
+      'De vuelta en Valencia entré en el área de producción de TimingSense, una empresa de tecnología para cronometraje deportivo. Allí volví a programar, con pequeñas aplicaciones para mi propio trabajo, y decidí estudiar el grado superior de Desarrollo de Aplicaciones Web. Desde 2026 trabajo en el equipo de desarrollo.',
+      'De la cocina me traje la planificación y la costumbre de llevar varias cosas a la vez. Hoy me sirven muchísimo.',
+    ],
     contactLabel: 'Contacto',
     contactIntro:
       'Puedes escribirme por correo o ver parte de mi código en GitHub.',
