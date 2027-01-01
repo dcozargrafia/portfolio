@@ -389,6 +389,9 @@ button {
     animation-timing-function: var(--ease-out-expo);
   }
 
+  /* An only child exists on one page alone, such as a project left unopened: it fades, not travels. */
+  ::view-transition-old(*):only-child,
+  ::view-transition-new(*):only-child,
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: var(--duration-quick);
