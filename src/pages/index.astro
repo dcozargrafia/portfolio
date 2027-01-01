@@ -103,10 +103,25 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft)).so
     </div>
   </section>
 
+  <section id="sobre-mi" class="section" aria-labelledby="sobre-mi-heading">
+    <div class="container asymmetric">
+      <div class="asymmetric__label">
+        <SectionLabel id="sobre-mi-heading" index="03" label={ui.home.aboutLabel} />
+      </div>
+
+      <div class="asymmetric__content">
+        <p class="type-heading about__lead">{ui.home.aboutLead}</p>
+        <div class="prose about__text">
+          {ui.home.aboutParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="contacto" class="section" aria-labelledby="contacto-heading">
     <div class="container asymmetric">
       <div class="asymmetric__label">
-        <SectionLabel id="contacto-heading" index="03" label={ui.home.contactLabel} />
+        <SectionLabel id="contacto-heading" index="04" label={ui.home.contactLabel} />
       </div>
 
       <div class="asymmetric__content contact">
@@ -245,6 +260,15 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft)).so
     height: 100%;
     object-fit: cover;
     object-position: left top;
+  }
+
+  .about__lead {
+    color: var(--foreground);
+    text-wrap: pretty;
+  }
+
+  .about__text {
+    margin-block-start: 1.5rem;
   }
 
   .contact {
