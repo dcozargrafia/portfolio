@@ -1,2 +1,5 @@
+# Cloudflare builds with pnpm 9, which rejects this file without `packages`.
+packages:
+  - '.'
 minimumReleaseAgeExclude:
   - '@cozardev/tokens@0.2.0'
