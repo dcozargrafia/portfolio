@@ -44,16 +44,15 @@ Los estilos consumen `@cozardev/tokens` desde npm (nunca enlazado en local) junt
 
 El espaciado vertical entre secciones, el ancho máximo de lectura y el tamaño del LED también vienen del paquete (desde `0.2.0`). `src/styles/global.css` solo define `--gutter`, un alias propio del margen de página, y aplica los breakpoints del sistema documentados en el `DESIGN.md` de `@cozardev/tokens`: `48rem` para los pasos `-md` y `80rem` para los `-lg`.
 
-## Despliegue en Cloudflare
+## Desarrollo y despliegue
 
-El repositorio incluye [wrangler.jsonc](./wrangler.jsonc) preparado para servir `dist/` como static assets en Cloudflare Workers (con `not_found_handling: "404-page"` para usar `/404.html`).
+```text
+rama de trabajo ──PR──▶ main ──automático──▶ cozar.dev
+```
 
-- **Opción recomendada (Workers Builds conectado a GitHub):**
-  - Build command: `pnpm build`
-  - Deploy command: `npx wrangler deploy`
-  - Rama de producción: `main` (trabajo diario en `develop`)
-- **Dominio personalizado:** añadir `cozar.dev` en *Workers & Pages → Settings → Domains & Routes*. No añadas `routes` en `wrangler.jsonc` para que los despliegues no pisen la configuración del panel.
-- **Despliegue manual (si hace falta):** `pnpm build && pnpm dlx wrangler deploy`
+**Fusionar en `main` publica la web.** Cloudflare compila y despliega sin pasos manuales, y cada PR tiene su vista previa.
+
+Proceso completo, verificación y vuelta atrás: [docs/desarrollo-y-despliegue.md](./docs/desarrollo-y-despliegue.md).
 
 ## Licencia
 
