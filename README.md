@@ -1,60 +1,45 @@
-# cozar.dev — Portfolio personal
+# cozar.dev
 
-Portfolio personal de **Dani Cozar** (junior software developer, Valencia), construido con [Astro](https://astro.build) en modo estático, TypeScript estricto y tokens de [`@cozardev/tokens`](https://www.npmjs.com/package/@cozardev/tokens) instalados desde npm.
+Personal portfolio of **Dani Cozar**, junior software developer in Valencia, Spain. Live at [cozar.dev](https://cozar.dev) (in Spanish).
 
-Sin frameworks de UI (ni React ni similares). El único JavaScript que llega al navegador es el selector de tema (sistema / claro / oscuro).
+A static site built with [Astro](https://astro.build) and strict TypeScript, with no UI framework. The only client-side JavaScript handles the color theme. Styles use [`@cozardev/tokens`](https://www.npmjs.com/package/@cozardev/tokens), my own design tokens package.
 
-## Comandos
+## Getting started
+
+Requires Node.js 22.23.4 or later and [pnpm](https://pnpm.io).
 
 ```bash
-pnpm install     # Instala dependencias
-pnpm dev         # Servidor local de desarrollo
-pnpm check       # Comprobación de tipos y plantillas Astro (astro check)
-pnpm build       # Genera el sitio estático en dist/
-pnpm preview     # Sirve dist/ en local para comprobar el build final
+pnpm install
+pnpm dev         # local development server
+pnpm check       # type-check code and templates
+pnpm build       # build the site into dist/
+pnpm preview     # serve dist/ locally
 ```
 
-Requisitos: Node.js 22+ (probado con v24) y pnpm.
-
-## Estructura
+## Project structure
 
 ```text
-public/
-  favicon.svg, favicon.ico, apple-touch-icon.png   # Copiados desde la marca cozar
-  og.png                                             # Imagen Open Graph común (1200×630)
+public/                  # favicons and Open Graph image
 src/
-  assets/projects/       # Capturas optimizadas con astro:assets
-  components/            # BrandLogo, SectionLabel, ThemeToggle
-  content/projects/      # Un Markdown por proyecto
-  content.config.ts      # Esquema Zod validado al compilar
-  i18n/es.ts             # Textos de interfaz (preparado para añadir inglés)
-  layouts/BaseLayout.astro
-  pages/                 # Home, /proyectos/[slug]/ y 404
-  styles/global.css      # Imports de @cozardev/tokens, fuentes y layout
+  assets/projects/       # project screenshots
+  components/
+  content/projects/      # one Markdown file per project
+  content.config.ts      # project schema, validated at build time
+  i18n/es.ts             # interface text
+  layouts/
+  pages/                 # home, /proyectos/[slug]/ and 404
+  styles/global.css      # tokens, fonts and layout
 ```
 
-El esquema de `src/content.config.ts` impide compilar si:
+To add a project, create a Markdown file in `src/content/projects/`. The build fails if a private project links to its repository or if an image has no alt text.
 
-- un proyecto con `repoVisibility: 'private'` incluye `repoUrl`;
-- una entrada define `image` sin `imageAlt`.
+## Deployment
 
-## Tokens y marca
+**Merging into `main` publishes the site.** Cloudflare builds and deploys it automatically, and every pull request gets a preview.
 
-Los estilos consumen `@cozardev/tokens` desde npm (nunca enlazado en local) junto con `@fontsource/ibm-plex-sans` y `@fontsource/ibm-plex-mono`.
+See [Development and deployment](./docs/development-and-deployment.md) for the full workflow, production checks and rollback.
 
-El espaciado vertical entre secciones, el ancho máximo de lectura y el tamaño del LED también vienen del paquete (desde `0.2.0`). `src/styles/global.css` solo define `--gutter`, un alias propio del margen de página, y aplica los breakpoints del sistema documentados en el `DESIGN.md` de `@cozardev/tokens`: `48rem` para los pasos `-md` y `80rem` para los `-lg`.
+## License
 
-## Desarrollo y despliegue
-
-```text
-rama de trabajo ──PR──▶ main ──automático──▶ cozar.dev
-```
-
-**Fusionar en `main` publica la web.** Cloudflare compila y despliega sin pasos manuales, y cada PR tiene su vista previa.
-
-Proceso completo, verificación y vuelta atrás: [docs/desarrollo-y-despliegue.md](./docs/desarrollo-y-despliegue.md).
-
-## Licencia
-
-- **Código fuente:** licencia [MIT](./LICENSE).
-- **Marca y recursos gráficos:** **fuera de la licencia MIT.** El nombre «cozar», el monograma, los logotipos, los favicons, `apple-touch-icon.png`, `og.png` y la marca de CZFinance incluida en la captura de demo no están licenciados bajo MIT y tienen todos los derechos reservados por Daniel Cózar.
+- **Source code:** [MIT](./LICENSE).
+- **Brand and graphic assets:** **not covered by the MIT license.** The "cozar" name, the monogram, the logos, the favicons, `apple-touch-icon.png`, `og.png` and the CZFinance brand shown in the demo screenshot are not licensed under MIT. All rights reserved by Daniel Cózar.
