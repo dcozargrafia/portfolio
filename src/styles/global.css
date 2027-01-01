@@ -376,8 +376,8 @@ button {
 
 /*
  * Between pages, the picture and the title of a project travel from the list to its page, so the
- * reader sees what they opened. Opting in here, and not with a duration of 0, is what honours
- * reduced motion: the rule in tokens.css does not reach the ::view-transition pseudo-elements.
+ * reader sees what they opened. tokens.css would make it instant under reduced motion, but the
+ * browser would still prepare it: without this opt-in there is no transition at all.
  */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
@@ -392,6 +392,7 @@ button {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: var(--duration-quick);
+    animation-timing-function: var(--ease-out-expo);
   }
 
   /* The list crops the picture and the page does not: both fill the moving box without stretching. */

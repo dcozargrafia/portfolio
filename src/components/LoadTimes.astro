@@ -31,7 +31,6 @@ const marks = [
 <noscript><style is:inline>[data-load-times] { display: none !important; }</style></noscript>
 
 <script>
-  const REVEAL_MS = 1000;
   const panel = document.querySelector<HTMLElement>('[data-load-times]');
 
   function readMarks() {
@@ -58,8 +57,7 @@ const marks = [
       const previous = marks[index - 1];
       const share = total > 0 ? mark.time / total : 0;
       if (!row) return;
-      row.style.setProperty('--share', `${(share * 100).toFixed(1)}%`);
-      row.style.setProperty('--run', `${Math.round(share * REVEAL_MS)}ms`);
+      row.style.setProperty('--share', share.toFixed(3));
       row.querySelector('[data-time]')!.textContent = `${mark.time} ms`;
       if (!previous) return;
       const previousName = rowOf(previous.key)?.querySelector('[data-label]')?.textContent;
@@ -102,7 +100,9 @@ const marks = [
     width: 100%;
   }
 
+  /* --share is the part of the total time, from 0 to 1. The script sets it. */
   .mark {
+    --run: calc(var(--duration-reveal) * var(--share, 0));
     padding-block: 0.75rem;
   }
 
@@ -154,7 +154,7 @@ const marks = [
   .track__run {
     position: absolute;
     inset: 3px 12px 3px 0;
-    transform: translateX(var(--share, 0%));
+    transform: translateX(calc(var(--share, 0) * 100%));
   }
 
   .track__run::before {
