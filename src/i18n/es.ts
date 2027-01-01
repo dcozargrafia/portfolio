@@ -10,10 +10,8 @@ export const ui = {
     contact: 'Contacto',
   },
   theme: {
-    groupLabel: 'Tema de color',
-    system: 'Sistema',
-    light: 'Claro',
-    dark: 'Oscuro',
+    dark: 'Tema oscuro',
+    toggle: 'Cambiar tema',
   },
   home: {
     eyebrow: 'Valencia · Junior software developer',

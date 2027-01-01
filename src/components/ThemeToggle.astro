@@ -1,111 +1,111 @@
 ---
 import { ui } from '../i18n/es';
-
-const options = [
-  { value: 'system', label: ui.theme.system },
-  { value: 'light', label: ui.theme.light },
-  { value: 'dark', label: ui.theme.dark },
-] as const;
 ---
 
-<div class="theme-toggle" role="group" aria-label={ui.theme.groupLabel}>
-  {options.map((option) => (
-    <button
-      type="button"
-      class="theme-toggle__btn type-label cut-control"
-      data-theme-choice={option.value}
-      aria-pressed="false"
-    >
-      {option.label}
-    </button>
-  ))}
-</div>
+<button
+  type="button"
+  class="theme-toggle cut-control"
+  aria-label={ui.theme.dark}
+  aria-pressed="false"
+  title={ui.theme.toggle}
+  data-theme-toggle
+>
+  {/* Drawn in currentColor, so it inverts with the palette: no per-theme icon, no flash on load. */}
+  <svg
+    class="theme-toggle__icon"
+    width="18"
+    height="18"
+    viewBox="0 0 18 18"
+    fill="none"
+    aria-hidden="true"
+  >
+    <path d="M1.5 1.5h15v15h-15z" stroke="currentColor" stroke-width="1.5" />
+    <path d="M1.5 16.5l15-15v15z" fill="currentColor" />
+  </svg>
+</button>
 
 <script>
   const STORAGE_KEY = 'cozar-theme';
-  type ThemeChoice = 'system' | 'light' | 'dark';
+  type Theme = 'light' | 'dark';
 
-  function readSavedTheme(): ThemeChoice {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === 'light' || saved === 'dark') return saved;
-    } catch {
-      // Ignore storage errors (private browsing / restricted contexts).
-    }
-    return 'system';
+  const root = document.documentElement;
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+
+  function systemTheme(): Theme {
+    return systemDark.matches ? 'dark' : 'light';
   }
 
-  function syncButtons(choice: ThemeChoice) {
-    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]');
-    for (const button of buttons) {
-      const isActive = button.dataset.themeChoice === choice;
-      button.setAttribute('aria-pressed', String(isActive));
-    }
+  function currentTheme(): Theme {
+    const chosen = root.dataset.theme;
+    return chosen === 'light' || chosen === 'dark' ? chosen : systemTheme();
   }
 
-  function setTheme(next: ThemeChoice) {
-    const root = document.documentElement;
+  function syncToggle() {
+    toggle?.setAttribute('aria-pressed', String(currentTheme() === 'dark'));
+  }
+
+  function setTheme(next: Theme) {
+    // Choosing what the system already shows drops the override. Without a "system" option,
+    // this is the only way back to following it.
+    const followsSystem = next === systemTheme();
+
     // Flip every token atomically without mid-transition mismatches.
     root.dataset.themeSwitching = '';
-    if (next === 'light' || next === 'dark') {
-      root.dataset.theme = next;
-    } else {
+    if (followsSystem) {
       delete root.dataset.theme;
+    } else {
+      root.dataset.theme = next;
     }
     try {
-      localStorage.setItem(STORAGE_KEY, next);
+      localStorage.setItem(STORAGE_KEY, followsSystem ? 'system' : next);
     } catch {
       // Ignore storage errors (private browsing / restricted contexts).
     }
-    syncButtons(next);
+    syncToggle();
     requestAnimationFrame(() => delete root.dataset.themeSwitching);
   }
 
-  syncButtons(readSavedTheme());
-
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]');
-  for (const button of buttons) {
-    button.addEventListener('click', () => {
-      const next = button.dataset.themeChoice;
-      if (next === 'system' || next === 'light' || next === 'dark') {
-        setTheme(next);
-      }
-    });
+  function turnIcon() {
+    // The reduced-motion rule in tokens.css only reaches CSS animations, not this one.
+    if (reducedMotion.matches) return;
+    const tokens = getComputedStyle(root);
+    // Half a turn back, the inverted icon looks exactly as it did before the click.
+    toggle?.querySelector('svg')?.animate(
+      [{ transform: 'rotate(-180deg)' }, { transform: 'none' }],
+      {
+        duration: 600,
+        easing: tokens.getPropertyValue('--ease-out-expo').trim() || 'ease-out',
+      },
+    );
   }
+
+  syncToggle();
+  systemDark.addEventListener('change', syncToggle);
+  toggle?.addEventListener('click', () => {
+    setTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+    turnIcon();
+  });
 </script>
 
 <style>
   .theme-toggle {
-    display: inline-flex;
-    align-items: stretch;
-    gap: 0.35rem;
-  }
-
-  .theme-toggle__btn {
-    padding: 0.45rem 0.65rem;
-    border: 1px solid var(--input);
-    color: var(--muted-foreground);
-    background-color: transparent;
-    transition:
-      color var(--duration-quick) var(--ease-out-expo),
-      background-color var(--duration-quick) var(--ease-out-expo),
-      border-color var(--duration-quick) var(--ease-out-expo);
-  }
-
-  .theme-toggle__btn:hover {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    /* Aligns the icon, not its touch area, with the page gutter. */
+    margin-inline-end: -0.8125rem;
     color: var(--foreground);
+    transition: background-color var(--duration-quick) var(--ease-out-expo);
+  }
+
+  .theme-toggle:hover {
     background-color: var(--muted);
   }
 
-  .theme-toggle__btn[aria-pressed='true'] {
-    background-color: var(--primary);
-    color: var(--primary-foreground);
-    border-color: var(--primary);
-  }
-
-  .theme-toggle__btn[aria-pressed='true']:hover {
-    background-color: var(--ring);
-    border-color: var(--ring);
-    color: var(--primary-foreground);
+  .theme-toggle__icon {
+    display: block;
   }
 </style>
