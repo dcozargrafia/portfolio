@@ -2,7 +2,7 @@
   // Cloudflare Workers sirve el sitio estático de Astro desde ./dist sin funciones de servidor.
   // El dominio personalizado (cozar.dev) se añade en el panel de Cloudflare: dejar `routes` fuera
   // evita que un despliegue sustituya las rutas configuradas en el dashboard.
-  "name": "cozar-portfolio",
+  "name": "portfolio",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
