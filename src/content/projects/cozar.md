@@ -3,7 +3,7 @@ title: 'cozar'
 summary: 'Sistema de diseño propio: tokens CSS en dos temas, tipografía editorial y reglas de identidad visual compartidas entre mis proyectos.'
 order: 3
 period: '2026'
-status: 'En uso (v0.2.0)'
+status: 'En uso (v0.3.0)'
 role: 'Diseño de sistema y paquete npm'
 repoVisibility: 'private'
 packageUrl: 'https://www.npmjs.com/package/@cozardev/tokens'
