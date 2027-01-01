@@ -71,11 +71,14 @@ import { ui } from '../i18n/es';
     // The reduced-motion rule in tokens.css only reaches CSS animations, not this one.
     if (reducedMotion.matches) return;
     const tokens = getComputedStyle(root);
+    // The build may rewrite 600ms as .6s, and animate() only takes milliseconds. BoxDemo repeats
+    // this: a shared module would become an external file, and Chrome skips the page transition.
+    const time = tokens.getPropertyValue('--duration-link');
     // Half a turn back, the inverted icon looks exactly as it did before the click.
     toggle?.querySelector('svg')?.animate(
       [{ transform: 'rotate(-180deg)' }, { transform: 'none' }],
       {
-        duration: 600,
+        duration: parseFloat(time) * (time.includes('ms') ? 1 : 1000) || 0,
         easing: tokens.getPropertyValue('--ease-out-expo').trim() || 'ease-out',
       },
     );

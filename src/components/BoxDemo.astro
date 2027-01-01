@@ -128,8 +128,10 @@ const t = ui.boxDemo;
       const y = from.top - to.top;
       if (x === 0 && y === 0) return;
       const tokens = getComputedStyle(document.documentElement);
+      // In ms or s, as the build leaves it. Not shared with ThemeToggle on purpose: see there.
+      const time = tokens.getPropertyValue('--duration-link');
       element.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], {
-        duration: 600,
+        duration: parseFloat(time) * (time.includes('ms') ? 1 : 1000) || 0,
         easing: tokens.getPropertyValue('--ease-out-expo').trim() || 'ease-out',
       });
     }
