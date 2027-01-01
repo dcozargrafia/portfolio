@@ -1,0 +1,97 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { ui } from '../i18n/es';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+---
+
+<nav class="section-index" aria-label={ui.project.indexLabel} data-section-index>
+  <ul>
+    {headings.map(({ slug, text }) => (
+      <li>
+        <a class="type-label section-index__link" href={`#${slug}`}>{text}</a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+  /** Distance from the top where a heading becomes the current one: just below where a click leaves it. */
+  const READING_LINE = 96;
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-section-index] a')];
+  const headings = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+
+  function currentIndex(): number {
+    const passed = headings.findLastIndex((heading) => {
+      return heading !== null && heading.getBoundingClientRect().top <= READING_LINE;
+    });
+    // The last section may be too short to ever reach the line.
+    const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    return atBottom ? links.length - 1 : passed;
+  }
+
+  function markCurrent() {
+    const current = currentIndex();
+    links.forEach((link, index) => {
+      if (index === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  if (links.length > 0) {
+    addEventListener('scroll', markCurrent, { passive: true });
+    addEventListener('resize', markCurrent, { passive: true });
+    markCurrent();
+  }
+</script>
+
+<style>
+  /* Only where there is a free column to keep it in sight. */
+  .section-index {
+    display: none;
+  }
+
+  @media (min-width: 56rem) {
+    .section-index {
+      position: sticky;
+      inset-block-start: 2rem;
+      display: block;
+    }
+  }
+
+  .section-index__link {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    padding-block: 0.4rem;
+    color: var(--muted-foreground);
+    transition: color var(--duration-quick) var(--ease-out-expo);
+  }
+
+  .section-index__link::before {
+    content: '';
+    flex: none;
+    width: var(--led-size);
+    height: var(--led-size);
+    background-color: var(--ring);
+    opacity: 0;
+    transform: scale(0.3);
+    transition:
+      opacity var(--duration-quick) var(--ease-out-expo),
+      transform var(--duration-quick) var(--ease-out-expo);
+  }
+
+  .section-index__link:hover,
+  .section-index__link[aria-current] {
+    color: var(--foreground);
+  }
+
+  .section-index__link[aria-current]::before {
+    opacity: 1;
+    transform: none;
+  }
+</style>

@@ -12,6 +12,7 @@ stack:
   - 'Design tokens'
   - 'SVG'
   - 'IBM Plex'
+specimen: true
 ---
 
 ## Problema

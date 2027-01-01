@@ -1,0 +1,190 @@
+---
+import SectionLabel from './SectionLabel.astro';
+import { ui } from '../i18n/es';
+
+const t = ui.loadTimes;
+const marks = [
+  { key: 'firstByte', label: t.firstByte },
+  { key: 'htmlRead', label: t.htmlRead },
+  { key: 'pageReady', label: t.pageReady },
+];
+---
+
+{/* Rows are rendered empty so the figures never push the layout when they arrive. */}
+<section class="load-times" aria-labelledby="load-times-heading" data-load-times>
+  <SectionLabel id="load-times-heading" label={t.label} />
+  <ol class="hairline-list load-times__list">
+    {marks.map(({ key, label }, index) => (
+      <li class="mark" data-mark={key}>
+        <div class="mark__row">
+          <span class="type-label mark__label" data-label>{label}</span>
+          <span class="type-heading-sm mark__time" data-time>—</span>
+        </div>
+        <div class="track" aria-hidden="true"><div class="track__run"></div></div>
+        <p class="type-label mark__partial" data-partial>{index === 0 ? t.start : '\u00a0'}</p>
+      </li>
+    ))}
+  </ol>
+  <button type="button" class="outline-button cut-control type-label" data-replay>{t.replay}</button>
+</section>
+
+<noscript><style is:inline>[data-load-times] { display: none !important; }</style></noscript>
+
+<script>
+  const REVEAL_MS = 1000;
+  const panel = document.querySelector<HTMLElement>('[data-load-times]');
+
+  function readMarks() {
+    const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+    return entry
+      ? [
+          { key: 'firstByte', time: Math.round(entry.responseStart) },
+          { key: 'htmlRead', time: Math.round(entry.domInteractive) },
+          { key: 'pageReady', time: Math.round(entry.loadEventStart) },
+        ]
+      : [];
+  }
+
+  function fill(target: HTMLElement) {
+    const marks = readMarks();
+    const total = marks.at(-1)?.time ?? 0;
+    // A browser that hides the timings has nothing to show: better no panel than made-up zeros.
+    target.hidden = total <= 0;
+
+    const rowOf = (key: string) => target.querySelector<HTMLElement>(`[data-mark="${key}"]`);
+
+    marks.forEach((mark, index) => {
+      const row = rowOf(mark.key);
+      const previous = marks[index - 1];
+      const share = total > 0 ? mark.time / total : 0;
+      if (!row) return;
+      row.style.setProperty('--share', `${(share * 100).toFixed(1)}%`);
+      row.style.setProperty('--run', `${Math.round(share * REVEAL_MS)}ms`);
+      row.querySelector('[data-time]')!.textContent = `${mark.time} ms`;
+      if (!previous) return;
+      const previousName = rowOf(previous.key)?.querySelector('[data-label]')?.textContent;
+      row.querySelector('[data-partial]')!.textContent =
+        `▲ +${mark.time - previous.time} ms vs ${previousName}`;
+    });
+  }
+
+  function play(target: HTMLElement) {
+    target.removeAttribute('data-playing');
+    // Reading the layout makes the browser notice the removal, so the animation starts again.
+    void target.offsetWidth;
+    target.setAttribute('data-playing', '');
+  }
+
+  function start(target: HTMLElement) {
+    fill(target);
+    play(target);
+  }
+
+  if (panel) {
+    panel.querySelector('[data-replay]')?.addEventListener('click', () => play(panel));
+    if (document.readyState === 'complete') start(panel);
+    else addEventListener('load', () => start(panel), { once: true });
+  }
+</script>
+
+<style>
+  .load-times {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+  }
+
+  .load-times[hidden] {
+    display: none;
+  }
+
+  .load-times__list {
+    width: 100%;
+  }
+
+  .mark {
+    padding-block: 0.75rem;
+  }
+
+  .mark__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .mark__label,
+  .mark__partial {
+    color: var(--muted-foreground);
+  }
+
+  .mark__time {
+    white-space: nowrap;
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .track {
+    position: relative;
+    height: 13px;
+    margin-block: 0.35rem;
+    overflow: hidden;
+  }
+
+  .track::before {
+    content: '';
+    position: absolute;
+    inset: 6px 0 auto;
+    height: 1px;
+    background-color: var(--line-strong);
+  }
+
+  /* Finish line, at the angle of the z in the mark. */
+  .track::after {
+    content: '';
+    position: absolute;
+    inset: -4px 5px auto auto;
+    width: 1px;
+    height: 21px;
+    background-color: var(--muted-foreground);
+    transform: rotate(45deg);
+  }
+
+  /* As wide as the track minus the finish, so a percentage of itself is a position on it. */
+  .track__run {
+    position: absolute;
+    inset: 3px 12px 3px 0;
+    transform: translateX(var(--share, 0%));
+  }
+
+  .track__run::before {
+    content: '';
+    display: block;
+    width: var(--led-size);
+    height: var(--led-size);
+    background-color: var(--ring);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-playing] .track__run {
+      animation: run var(--run) linear both;
+    }
+
+    [data-playing] .mark__time,
+    [data-playing] .mark__partial {
+      animation: arrive var(--duration-quick) var(--run) both;
+    }
+  }
+
+  @keyframes run {
+    from {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

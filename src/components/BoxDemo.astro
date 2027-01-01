@@ -1,0 +1,312 @@
+---
+import SectionLabel from './SectionLabel.astro';
+import { ui } from '../i18n/es';
+import { BIBS, BOXES, INITIAL_LIMITS, bibLabel, boxByRule } from '../lib/box-demo';
+
+const bibs = BIBS.map((bib, index) => ({
+  bib,
+  position: index + 1,
+  box: boxByRule(index + 1, INITIAL_LIMITS),
+}));
+const t = ui.boxDemo;
+---
+
+<section class="asymmetric box-demo" aria-labelledby="demo-heading" data-box-demo>
+  <div class="asymmetric__label box-demo__intro">
+    <SectionLabel id="demo-heading" label={t.label} />
+    <p class="type-body box-demo__note">{t.note}</p>
+  </div>
+
+  <div class="asymmetric__content">
+    <div class="box-demo__rules">
+      <p class="box-demo__rule">
+        {t.rule} 1 {t.to}
+        <span class="stepper">
+          <button type="button" data-limit="box1" data-step="-1" aria-label={t.lower('BOX 1')}>−</button>
+          <span class="stepper__value" data-value="box1">{INITIAL_LIMITS.box1}</span>
+          <button type="button" data-limit="box1" data-step="1" aria-label={t.raise('BOX 1')}>+</button>
+        </span>
+        <span aria-hidden="true">→</span> BOX 1
+      </p>
+      <p class="box-demo__rule">
+        {t.rule} <span class="box-demo__from" data-value="from2">{INITIAL_LIMITS.box1 + 1}</span> {t.to}
+        <span class="stepper">
+          <button type="button" data-limit="box2" data-step="-1" aria-label={t.lower('BOX 2')}>−</button>
+          <span class="stepper__value" data-value="box2">{INITIAL_LIMITS.box2}</span>
+          <button type="button" data-limit="box2" data-step="1" aria-label={t.raise('BOX 2')}>+</button>
+        </span>
+        <span aria-hidden="true">→</span> BOX 2
+      </p>
+    </div>
+
+    <ul class="hairline-list">
+      {BOXES.map((box) => {
+        const members = bibs.filter((item) => item.box === box);
+        return (
+          <li class="lane">
+            <div>
+              <h3 class="type-heading-sm">BOX {box}</h3>
+              <p class="type-label lane__count">
+                <span data-count={box}>{members.length}</span>
+                {box === 3 && ` · ${t.rest}`}
+              </p>
+            </div>
+            <div class="lane__bibs" data-lane={box}>
+              {members.map(({ bib, position }) => (
+                <button
+                  type="button"
+                  class="bib cut-control"
+                  data-bib={bib}
+                  data-position={position}
+                  aria-label={bibLabel(bib, position, box, false)}
+                >
+                  {bib}
+                </button>
+              ))}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+
+    <div class="box-demo__foot">
+      <p class="type-label box-demo__status" role="status">
+        <span data-status data-one={t.oneException} data-many={t.manyExceptions}>{t.noExceptions}</span>
+        <span class="sr-only" data-summary></span>
+      </p>
+      <button type="button" class="outline-button cut-control type-label" data-reset>{t.reset}</button>
+    </div>
+  </div>
+</section>
+
+{/* Nothing here works without the script, and the screenshots already show the app. */}
+<noscript><style is:inline>[data-box-demo] { display: none !important; }</style></noscript>
+
+<script>
+  // The texts come from the markup: importing them here would ship every string of the site and
+  // stop Astro from inlining this script. As an external file, Chrome skips the page transition.
+  import {
+    BOXES,
+    INITIAL_LIMITS,
+    bibLabel,
+    boxByRule,
+    moveLimit,
+    type BoxNumber,
+    type Limits,
+  } from '../lib/box-demo';
+
+  const root = document.querySelector<HTMLElement>('[data-box-demo]');
+  if (root) startDemo(root);
+
+  function startDemo(demo: HTMLElement) {
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const bibs = [...demo.querySelectorAll<HTMLButtonElement>('[data-bib]')].map((element) => ({
+      element,
+      bib: Number(element.dataset.bib),
+      position: Number(element.dataset.position),
+    }));
+    let limits: Limits = INITIAL_LIMITS;
+    const exceptions = new Map<number, BoxNumber>();
+    const status = demo.querySelector<HTMLElement>('[data-status]');
+    const noExceptions = status?.textContent ?? '';
+
+    function exceptionsText(count: number): string {
+      let text = `${count} ${status?.dataset.many}`;
+      if (count === 0) text = noExceptions;
+      else if (count === 1) text = status?.dataset.one ?? '';
+      return text;
+    }
+
+    const setText = (selector: string, text: string | number) => {
+      const target = demo.querySelector(selector);
+      if (target) target.textContent = String(text);
+    };
+
+    function slide(element: HTMLElement, from: DOMRect) {
+      const to = element.getBoundingClientRect();
+      const x = from.left - to.left;
+      const y = from.top - to.top;
+      if (x === 0 && y === 0) return;
+      const tokens = getComputedStyle(document.documentElement);
+      element.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], {
+        duration: 600,
+        easing: tokens.getPropertyValue('--ease-out-expo').trim() || 'ease-out',
+      });
+    }
+
+    function render() {
+      const focused = document.activeElement;
+      const before = bibs.map(({ element }) => element.getBoundingClientRect());
+      const counts: Record<BoxNumber, number> = { 1: 0, 2: 0, 3: 0 };
+
+      for (const { element, bib, position } of bibs) {
+        const manual = exceptions.get(bib);
+        const box = manual ?? boxByRule(position, limits);
+        counts[box] += 1;
+        demo.querySelector(`[data-lane="${box}"]`)?.append(element);
+        element.toggleAttribute('data-manual', manual !== undefined);
+        element.setAttribute('aria-label', bibLabel(bib, position, box, manual !== undefined));
+      }
+
+      // Moving a focused node in the DOM drops its focus.
+      if (focused instanceof HTMLElement && demo.contains(focused)) {
+        focused.focus({ preventScroll: true });
+      }
+      if (!reducedMotion.matches) {
+        bibs.forEach(({ element }, index) => slide(element, before[index]!));
+      }
+
+      setText('[data-value="box1"]', limits.box1);
+      setText('[data-value="from2"]', limits.box1 + 1);
+      setText('[data-value="box2"]', limits.box2);
+      for (const box of BOXES) setText(`[data-count="${box}"]`, counts[box]);
+      setText('[data-status]', exceptionsText(exceptions.size));
+      setText('[data-summary]', BOXES.map((box) => `BOX ${box}: ${counts[box]}`).join(', '));
+    }
+
+    function toNextBox(bib: number, position: number) {
+      const byRule = boxByRule(position, limits);
+      const next = (((exceptions.get(bib) ?? byRule) % 3) + 1) as BoxNumber;
+      if (next === byRule) exceptions.delete(bib);
+      else exceptions.set(bib, next);
+    }
+
+    function dropRedundantExceptions() {
+      for (const { bib, position } of bibs) {
+        if (exceptions.get(bib) === boxByRule(position, limits)) exceptions.delete(bib);
+      }
+    }
+
+    for (const { element, bib, position } of bibs) {
+      element.addEventListener('click', () => {
+        toNextBox(bib, position);
+        render();
+      });
+    }
+
+    for (const button of demo.querySelectorAll<HTMLButtonElement>('[data-limit]')) {
+      button.addEventListener('click', () => {
+        limits = moveLimit(limits, button.dataset.limit as keyof Limits, Number(button.dataset.step));
+        dropRedundantExceptions();
+        render();
+      });
+    }
+
+    demo.querySelector('[data-reset]')?.addEventListener('click', () => {
+      limits = INITIAL_LIMITS;
+      exceptions.clear();
+      render();
+    });
+  }
+</script>
+
+<style>
+  .box-demo {
+    margin-block-start: var(--space-section);
+  }
+
+  .box-demo__intro {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
+
+  .box-demo__note {
+    max-width: 40ch;
+    color: var(--muted-foreground);
+  }
+
+  .box-demo__rules {
+    display: grid;
+    gap: 0.75rem;
+    margin-block-end: 1.5rem;
+  }
+
+  .box-demo__rule {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.5rem;
+    color: var(--soft);
+  }
+
+  .box-demo__from,
+  .stepper__value {
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--input);
+  }
+
+  .stepper button {
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--foreground);
+    transition: background-color var(--duration-quick) var(--ease-out-expo);
+  }
+
+  .stepper button:hover {
+    background-color: var(--muted);
+  }
+
+  .stepper__value {
+    min-width: 2.5rem;
+    text-align: center;
+  }
+
+  .lane {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1rem;
+  }
+
+  .lane__count,
+  .box-demo__status {
+    color: var(--muted-foreground);
+  }
+
+  .lane__bibs {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+  }
+
+  .bib {
+    width: 2.875rem;
+    height: 2.5rem;
+    border: 1px solid var(--input);
+    background-color: var(--card);
+    color: var(--foreground);
+    font-size: var(--type-body-size);
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color var(--duration-quick) var(--ease-out-expo),
+      color var(--duration-quick) var(--ease-out-expo);
+  }
+
+  .bib:hover {
+    background-color: var(--muted);
+  }
+
+  .bib[data-manual] {
+    border-color: var(--primary);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .box-demo__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-block-start: 1rem;
+  }
+</style>
