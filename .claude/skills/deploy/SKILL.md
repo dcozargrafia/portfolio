@@ -1,50 +1,50 @@
 ---
 name: deploy
-description: Lleva un cambio del portfolio hasta cozar.dev (comprobaciones, commit, push, PR a main y verificación de producción). Úsala al terminar un cambio en este repositorio y cuando se pida desplegar, publicar, subir a producción, abrir la PR, comprobar si algo ya está en cozar.dev, averiguar por qué falla un build de Cloudflare o volver a una versión anterior. También cuando Dani diga que ya ha fusionado.
+description: Takes a portfolio change all the way to cozar.dev (checks, commit, push, PR to main and production verification). Use it when a change in this repository is finished, and when asked to deploy, publish, ship to production, open the PR, check whether something is live on cozar.dev, find out why a Cloudflare build fails or roll back to an earlier version. Also use it when Dani says the PR is merged. Dani writes in Spanish, so it also applies to «despliega», «publica», «sube a producción», «abre la PR», «¿está ya en cozar.dev?», «falla el build», «vuelve a la versión anterior», «mergeado», «fusionado» and similar.
 ---
 
-# Desplegar cozar.dev
+# Deploy cozar.dev
 
-Fusionar en `main` despliega en producción. Cloudflare hace el resto; no hay que ejecutar `wrangler deploy`.
+Merging into `main` deploys to production. Cloudflare does the rest; do not run `wrangler deploy`.
 
-**La única acción de Dani es fusionar la PR.** Haz todo lo demás sin pedir permiso para cada paso: rama, commit, push, PR, seguimiento del check, verificación y limpieza.
+**Dani's only action is merging the PR.** Do everything else without asking for permission at each step: branch, commit, push, PR, check monitoring, verification and cleanup.
 
-Los comandos de verificación, la vuelta atrás y los problemas conocidos están en `docs/desarrollo-y-despliegue.md`. Entra en el paso que corresponda: si Dani dice «mergeado», ve al 3.
+`docs/development-and-deployment.md` has the verification commands, rollback steps and known issues. Start at the step that applies: if Dani says «mergeado», go to step 3.
 
-## Límites
+## Limits
 
-- No fusiones la PR ni hagas push a `main`, salvo que Dani lo pida expresamente para ese caso.
-- Pide confirmación antes de un rollback o un despliegue manual: cambian producción al momento.
-- No pidas a Dani tokens ni claves. El token de los builds vive en Cloudflare y no hace falta para desplegar.
+- Never merge the PR or push to `main` unless Dani explicitly asks for it in that specific case.
+- Ask for confirmation before a rollback or a manual deployment: both change production immediately.
+- Do not ask Dani for tokens or keys. The build token lives in Cloudflare and is not needed to deploy.
 
-## 1. Preparar
+## 1. Prepare
 
-1. Mira `git status` y el diff. Incluye solo lo que pertenece al cambio; si hay algo ajeno, déjalo fuera y menciónalo.
-2. Trabaja en una rama (`feat/`, `fix/`, `docs/`, `chore/`) creada desde `origin/main` actualizado.
-3. Ejecuta `pnpm install --frozen-lockfile`, `pnpm check` y `pnpm build`. Cloudflare no ejecuta `pnpm check`, así que esta es la única barrera para los errores de tipos. Si algo falla, arréglalo antes de seguir.
-4. Haz commit con *conventional commits* en español.
+1. Review `git status` and the diff. Include only what belongs to the change; leave anything unrelated out and mention it.
+2. Work in a branch (`feat/`, `fix/`, `docs/`, `chore/`) created from an up-to-date `origin/main`.
+3. Run `pnpm install --frozen-lockfile`, `pnpm check` and `pnpm build`. Cloudflare does not run `pnpm check`, so this is the only barrier against type errors. Fix any failure before continuing.
+4. Commit in English using Conventional Commits.
 
-## 2. Abrir la PR
+## 2. Open the PR
 
-1. Haz push y abre la PR hacia `main`. Si la rama ya tiene una abierta, reutilízala.
-2. Espera al check `Workers Builds: portfolio`. Si falla, mira los problemas conocidos y el log, corrige y vuelve a subir. No entregues una PR en rojo como lista.
-3. Entrega a Dani el enlace de la PR, el de la vista previa (comentario del bot de Cloudflare) y qué cambiará en la web. Recuérdale que al fusionar se publica.
+1. Push and open a PR against `main`, in English. If the branch already has an open PR, reuse it.
+2. Wait for the `Workers Builds: portfolio` check. If it fails, look at the known issues and the log, fix it and push again. Never hand over a PR with a failed check as ready.
+3. Give Dani the PR link, the preview link (from the Cloudflare bot comment) and a summary of what will change on the site. Remind them that merging publishes it.
 
-Si el entorno permite vigilar la PR, hazlo para continuar al fusionarse sin que Dani tenga que avisar.
+If the environment can watch the PR, do so, to continue after the merge without Dani having to say anything.
 
-## 3. Verificar producción
+## 3. Verify production
 
-Sigue «Verificar producción» del documento. Hacen falta las dos comprobaciones:
+Follow "Verify production" in the document. Both checks are required:
 
-1. El check del **commit de merge en `main`** está en `success`. El de la PR solo cubre la vista previa.
-2. El HTML de cozar.dev coincide con un build local de ese commit, en la portada y en las páginas cambiadas.
+1. The check on the **merge commit in `main`** is `success`. The PR check only covers the preview.
+2. The HTML on cozar.dev matches a local build of that commit, for the home page and every changed page.
 
-Si el árbol de trabajo tiene cambios, haz el build en un worktree temporal; no los descartes ni los guardes en un stash.
+If the working tree has changes, build in a temporary worktree; do not discard or stash them.
 
-Si el check falla, cozar.dev conserva la versión anterior: corrige el build en otra PR, sin rollback. Si está en verde pero la web ha quedado rota, propón «Volver atrás».
+If the check fails, cozar.dev keeps the previous version: fix the build in another PR, with no rollback. If the check is green but the site is broken, propose "Roll back".
 
-## 4. Cerrar
+## 4. Close
 
-Cuando producción esté verificada, vuelve a `main`, actualízalo y borra la rama fusionada en local y en GitHub. Borra solo la de esta PR, tras comprobar que su último commit está en `origin/main`.
+Once production is verified, switch to `main`, update it and delete the merged branch locally and on GitHub. Delete only this PR's branch, after confirming that its last commit is in `origin/main`.
 
-Informa de qué commit está publicado y del resultado de las dos comprobaciones. No digas «desplegado» si falta alguna.
+Report which commit is live and the result of both checks. Do not say "deployed" if either is missing.
